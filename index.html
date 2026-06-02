@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>종합 국악·전통놀이 기억력 카드게임</title>
+
+<style>
+body {
+    font-family: 'Malgun Gothic', sans-serif;
+    text-align: center;
+    background: #fcf8f2;
+    margin: 0;
+    padding: 20px;
+    color: #333;
+}
+
+h1 {
+    color: #8b4513;
+    margin-bottom: 5px;
+    font-size: 2rem;
+}
+
+.description {
+    font-size: 1rem;
+    color: #666;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+#message {
+    color: #d2691e;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    font-weight: bold;
+    min-height: 35px;
+}
+
+#game-info {
+    font-size: 1rem;
+    margin-bottom: 15px;
+    color: #444;
+}
+
+#game {
+    display: grid;
+    grid-template-columns: repeat(4, 150px);
+    gap: 15px;
+    justify-content: center;
+    margin: 20px auto;
+    max-width: 660px;
+}
+
+.card {
+    width: 150px;
+    height: 150px;
+    background: #8b4513;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 12px;
+    box-shadow: 0 5px 8px rgba(0,0,0,0.15);
+    transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+    padding: 12px;
+    box-sizing: border-box;
+    word-break: keep-all;
+    text-align: center;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+}
+
+.card:active {
+    transform: scale(0.96);
+}
+
+.card .category {
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    color: #fff;
+    display: none; /* 뒤집히기 전엔 숨김 */
+}
+
+.open {
+    background: #ffd54f !important;
+    color: #222 !important;
+}
+
+.open .category {
+    background: rgba(0, 0, 0, 0.1);
+    color: #6d4c41;
+    display: block;
+}
+
+.matched {
+    background: #81c784 !important;
+    color: #1b5e20 !important;
+    cursor: default;
+    box-shadow: none;
+}
+
+.matched .category {
+    background: rgba(0, 0, 0, 0.08);
+    color: #2e7d32;
+    display: block;
+}
+
+#btn-restart {
+    display: none;
+    margin: 20px auto;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    background-color: #8b4513;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+#btn-restart:hover {
+    background-color: #a0522d;
+}
+
+/* 힌트 및 가이드 영역 */
+.guide-box {
+    max-width: 640px;
+    margin: 30px auto;
+    background: #f5ebd6;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: left;
+    border-left: 5px solid #8b4513;
+}
+.guide-box h3 {
+    margin-top: 0;
+    color: #8b4513;
+    font-size: 1.1rem;
+}
+.guide-box ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.9rem;
+    color: #555;
+    line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎨 종합 국악·전통놀이 기억력 게임 🎨</h1>
+<p class="description">장단, 민요, 국악기, 전래놀이, 신체 표현, 말붙임새, 추임새의 알맞은 짝을 찾아보세요!</p>
+
+<h2 id="message">7초 동안 카드를 외워보세요!</h2>
+<div id="game-info">성공한 짝: <span id="match-count">0</span> / 8</div>
+
+<div id="game"></div>
+
+<button id="btn-restart" onclick="initGame()">게임 다시 시작하기</button>
+
+<div class="guide-box">
+    <h3>💡 정답 짝꿍 힌트 가이드</h3>
+    <ul>
+        <li><strong>[장단]</strong> 자진모리 장단 ⇄ 덩-덕-쿵-덕- (말장단 구음)</li>
+        <li><strong>[민요]</strong> 남도 민요 ⇄ 진도아리랑 (대표 민요)</li>
+        <li><strong>[국악기]</strong> 가야금 ⇄ 명주실 12줄 (악기 특징)</li>
+        <li><strong>[전래놀이]</strong> 대문놀이 ⇄ 문지기 문지기 문 열어라 (놀이요)</li>
+        <li><strong>[신체 표현]</strong> 발디딤 ⇄ 디딤새 (춤을 출 때 발을 움직이는 기본 자세)</li>
+        <li><strong>[말붙임새]</strong> 노랫말의 배치 ⇄ 장단에 맞추어 말(가사)을 붙이는 조절</li>
+        <li><strong>[추임새]</strong> 고수의 흥 돋우기 ⇄ 얼씨구! 좋다! (소리꾼과 관객 소통)</li>
+        <li><strong>[전통공연]</strong> 사물놀이 ⇄ 꽹과리·징·장구·북 (네 가지 악기 편성)</li>
+    </ul>
+</div>
+
+<script>
+// 8가지 영역의 퀴즈 데이터 세트 (id가 같은 2개의 카드가 한 쌍이 됩니다)
+const quizData = [
+    { id: 1, category: "장단", text: "자진모리 장단" },
+    { id: 1, category: "장단", text: "덩 - 덕 -
+쿵 - 덕 -" },
+    
+    { id: 2, category: "민요", text: "남도 민요" },
+    { id: 2, category: "민요", text: "진도아리랑" },
+    
+    { id: 3, category: "국악기", text: "가야금" },
+    { id: 3, category: "국악기", text: "명주실로 만든
+12개의 줄" },
+    
+    { id: 4, category: "전래놀이", text: "대문놀이" },
+    { id: 4, category: "전래놀이", text: "문지기 문지기
+문 열어라~♪" },
+    
+    { id: 5, category: "신체 표현", text: "발디딤
+(한국무용)" },
+    { id: 5, category: "신체 표현", text: "디딤새" },
+    
+    { id: 6, category: "말붙임새", text: "말붙임새" },
+    { id: 6, category: "말붙임새", text: "장단에 맞춰
+노랫말을 배치함" },
+    
+    { id: 7, category: "추임새", text: "고수의 흥 돋우기" },
+    { id: 7, category: "추임새", text: "얼씨구!
+좋다!" },
+    
+    { id: 8, category: "전통공연", text: "사물놀이" },
+    { id: 8, category: "전통공연", text: "꽹과리·징·
+장구·북" }
+];
+
+let cards = [];
+let first = null;
+let second = null;
+let lock = true; 
+let matchedCount = 0;
+
+const gameContainer = document.getElementById("game");
+const messageEl = document.getElementById("message");
+const matchCountEl = document.getElementById("match-count");
+const restartBtn = document.getElementById("btn-restart");
+
+// 게임 초기화 및 시작 함수
+function initGame() {
+    // 변수 초기화
+    gameContainer.innerHTML = "";
+    first = null;
+    second = null;
+    lock = true;
+    matchedCount = 0;
+    matchCountEl.innerText = "0";
+    restartBtn.style.display = "none";
+    messageEl.innerText = "7초 동안 카드를 외워보세요!";
+
+    // 데이터 셔플
+    cards = [...quizData].sort(() => Math.random() - 0.5);
+
+    // 카드 요소 동적 생성
+    cards.forEach((item, index) => {
+        const cardNode = document.createElement("div");
+        cardNode.className = "card open"; // 처음엔 보여주기 위해 open 추가
+        
+        // 카테고리 라벨 생성
+        const catNode = document.createElement("span");
+        catNode.className = "category";
+        catNode.innerText = item.category;
+        
+        // 텍스트 노드 생성
+        const textNode = document.createElement("span");
+        textNode.innerText = item.text;
+
+        cardNode.appendChild(catNode);
+        cardNode.appendChild(textNode);
+        
+        // 데이터셋 바인딩
+        cardNode.dataset.id = item.id;
+        cardNode.dataset.text = item.text;
+        cardNode.dataset.category = item.category;
+        cardNode.dataset.index = index;
+
+        cardNode.onclick = () => flipCard(cardNode);
+        gameContainer.appendChild(cardNode);
+    });
+
+    // 7초 동안 암기 시간 부여 후 뒤집기
+    setTimeout(() => {
+        document.querySelectorAll(".card").forEach(card => {
+            // 카드의 글자를 물음표로 변경하되, 구조는 유지하여 카테고리만 숨김
+            const textSpan = card.querySelector("span:not(.category)");
+            textSpan.innerText = "❓";
+            card.classList.remove("open");
+        });
+        messageEl.innerText = "알맞은 국악 짝꿍을 찾아보세요!";
+        lock = false; 
+    }, 7000);
+}
+
+// 카드 뒤집기 로직
+function flipCard(card) {
+    if (lock) return;
+    if (card.classList.contains("matched") || card.classList.contains("open")) return;
+
+    // 카드 내용 복원 및 오픈 클래스 부여
+    const textSpan = card.querySelector("span:not(.category)");
+    textSpan.innerText = card.dataset.text;
+    card.classList.add("open");
+
+    if (!first) {
+        first = card;
+        return;
+    }
+
+    second = card;
+    
+    // 매칭 검증 (인덱스가 다르고 고유 id가 같은 경우 성공)
+    if (first.dataset.index !== second.dataset.index && first.dataset.id === second.dataset.id) {
+        first.classList.add("matched");
+        second.classList.add("matched");
+        
+        matchedCount++;
+        matchCountEl.innerText = matchedCount;
+        first = null;
+        second = null;
+
+        if (matchedCount === 8) { 
+            messageEl.innerText = "🏆 전통문화 박사 등극! 국악의 모든 짝을 맞추셨습니다!";
+            restartBtn.style.display = "block";
+        }
+    } else {
+        lock = true; 
+
+        setTimeout(() => {
+            // 실패 시 다시 뒤집기
+            first.querySelector("span:not(.category)").innerText = "❓";
+            second.querySelector("span:not(.category)").innerText = "❓";
+            
+            first.classList.remove("open");
+            second.classList.remove("open");
+
+            first = null;
+            second = null;
+            lock = false; 
+        }, 1500); // 퀴즈 문장을 읽을 시간을 고려하여 1.5초 대기
+    }
+}
+
+// 게임 최초 실행
+window.onload = initGame;
+</script>
+
+</body>
+</html>
